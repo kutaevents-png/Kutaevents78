@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kuta Events Ticket</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#eee;color:#111}.hero{background:#090909;color:#fff;text-align:center;padding:45px 20px}.hero small{color:#f5c24b;letter-spacing:2px}.hero h1{font-size:clamp(36px,8vw,58px);margin:10px}.hero span{color:#f5c24b}.wrap{max-width:850px;margin:25px auto;padding:0 18px}.card,.waiting{background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 30px #0001}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}label{display:block;font-weight:700;margin-top:10px}input{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #ddd;border-radius:9px;font-size:16px}.pay{background:#090909;color:#fff;border-radius:12px;padding:17px;margin:16px 0}.btn{width:100%;padding:15px;border:0;border-radius:10px;background:#111;color:#fff;font-weight:900;font-size:16px}.waiting{display:none;text-align:center;border:3px solid #e7a91d;background:#090909;color:#fff}.gold{color:#f5c24b}.order{font-size:26px;font-weight:900;color:#f5c24b}.ticket{display:none}.ticketbox{background:#090909;color:#fff;border:3px solid #e7a91d;border-radius:18px;padding:24px;text-align:center}.qr{width:180px;max-width:100%;background:#fff;padding:8px;border-radius:8px}.bad{color:#ff7b7b}.note{font-size:12px;color:#777;line-height:1.5}.waiting .note{color:#bbb}
+</style></head><body>
+<section class="hero"><small>KUTA EVENTS PRESENTS</small><h1>እሸንዳ <span>PARTY VOL.2</span></h1></section>
+<main class="wrap">
+<form id="buy" class="card"><h2>Buy Ticket</h2>
+<div class="row"><span>Price</span><b>300 ETB / ticket</b></div><div class="row"><span>Location</span><b>AYAT TESFU MALL</b></div><div class="row"><span>Date</span><b>17/11/2018</b></div><div class="row"><span>Time</span><b>11:00 PM</b></div>
+<label>Full name</label><input name="name" required><label>Phone number</label><input name="phone" required inputmode="tel">
+<label>Number of tickets</label><input id="qty" name="qty" type="number" min="1" max="10" value="1" required>
+<div class="row"><span>Total</span><b id="total">300 ETB</b></div>
+<div class="pay"><b>Payment</b><p>Telebirr: <b>0978167982</b><br>Nebyu Elias</p><p>CBE: <b>100042601007</b><br>Tobista Elias</p></div>
+<label>Payment screenshot — required</label><input name="screenshot" type="file" accept="image/jpeg,image/png,image/webp" required>
+<button class="btn" id="send">SUBMIT PAYMENT</button><p id="err" class="note bad"></p><p class="note">No reference number is required. Your official ticket is issued only after approval.</p>
+</form>
+
+<section id="wait" class="waiting"><div class="gold"><b>KUTA EVENTS</b></div><h2>WAITING FOR PAYMENT APPROVAL</h2><p>Order ID</p><div id="oid" class="order"></div><p>Status: <b id="stat">WAITING FOR APPROVAL</b></p><p id="waitmsg">Keep this page open. We will check your payment status.</p><p class="note">Your official ticket is not valid until the organizer approves the payment.</p></section>
+
+<section id="ticket" class="ticket"><div class="ticketbox"><div class="gold"><b>PAYMENT APPROVED ✓</b></div><h2>እሸንዳ PARTY VOL.2</h2><div class="order" id="tn"></div><p><b id="guest"></b></p><p id="details"></p><img id="qr" class="qr"></div></section>
+</main>
+<script>
+const form=document.getElementById('buy'),qty=document.getElementById('qty'),total=document.getElementById('total'),send=document.getElementById('send'),err=document.getElementById('err');
+qty.oninput=()=>{let q=Math.max(1,Math.min(10,Number(qty.value)||1));qty.value=q;total.textContent=q*300+' ETB'};
+form.onsubmit=async e=>{e.preventDefault();err.textContent='';send.disabled=true;send.textContent='SUBMITTING...';
+try{let fd=new FormData(form);let r=await fetch('/api/orders',{method:'POST',body:fd});let d=await r.json();if(!r.ok)throw Error(d.error||'Submission failed');document.getElementById('oid').textContent=d.orderId;form.style.display='none';document.getElementById('wait').style.display='block';poll(d.orderId)}catch(x){err.textContent=x.message;send.disabled=false;send.textContent='SUBMIT PAYMENT'}};
+async function poll(id){try{let r=await fetch('/api/orders/'+id);let d=await r.json();if(d.status==='APPROVED'){showTicket(id)}else if(d.status==='REJECTED'){document.getElementById('stat').textContent='PAYMENT REJECTED';document.getElementById('stat').className='bad';document.getElementById('waitmsg').textContent='Your payment was not approved. Please contact the organizer.'}else setTimeout(()=>poll(id),3000)}catch(e){setTimeout(()=>poll(id),5000)}}
+async function showTicket(id){let r=await fetch('/api/ticket/'+id),d=await r.json();document.getElementById('wait').style.display='none';document.getElementById('ticket').style.display='block';document.getElementById('tn').textContent=d.ticket;document.getElementById('guest').textContent=d.name;document.getElementById('details').textContent=d.qty+' ticket(s) • '+d.amount+' ETB • AYAT TESFU MALL • 17/11/2018 • 11:00 PM';document.getElementById('qr').src=d.qr}
+</script></body></html>
