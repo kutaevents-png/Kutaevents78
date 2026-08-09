@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kuta Events Admin</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#eee;font-family:Arial;color:#111}.login{max-width:390px;margin:70px auto;background:#fff;padding:28px;border-radius:18px;box-shadow:0 8px 30px #0001}.login h2{text-align:center}.dash{display:none;max-width:1100px;margin:25px auto;padding:0 18px}.top{background:#090909;color:#fff;padding:22px;border-radius:15px}.gold{color:#f5c24b}input{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #ddd;border-radius:9px;font-size:16px}button{padding:12px 18px;border:0;border-radius:9px;font-weight:800;cursor:pointer}.loginbtn,.approve{background:#e7a91d}.reject{background:#ddd}.card{background:#fff;padding:20px;border-radius:15px;margin-top:20px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.stat{background:#111;color:#fff;padding:18px;border-radius:12px;min-width:150px}.request{border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}.request img{max-width:100%;max-height:330px;display:block;margin:12px 0;border-radius:8px}.actions{display:flex;gap:10px;flex-wrap:wrap}.error{color:#b00020}.new{animation:pulse 1s ease 3}@keyframes pulse{50%{box-shadow:0 0 0 6px #e7a91d55}}
+</style></head><body>
+<section id="login" class="login"><h2>KUTA EVENTS ADMIN</h2><label>Username</label><input id="username" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button class="loginbtn" style="width:100%" onclick="login()">LOGIN</button><p id="error" class="error"></p></section>
+<section id="dashboard" class="dash"><div class="top"><div class="gold">KUTA EVENTS</div><h1>Admin Dashboard</h1><button onclick="logout()">LOG OUT</button></div>
+<div class="stats"><div class="stat">Pending<br><b id="pc">0</b></div><div class="stat">Approved<br><b id="ac">0</b></div><div class="stat">Tickets Sold<br><b id="tc">0</b></div></div>
+<div class="card"><h2>Pending Payments <span id="bell">🔔</span></h2><div id="requests">Loading...</div></div>
+<div class="card"><h2>Approved Ticket Buyers</h2>
+<div style="display:flex;gap:10px;margin:12px 0;flex-wrap:wrap">
+<input id="buyerSearch" type="search" placeholder="Search name, phone or ticket number..." style="flex:1;min-width:220px;margin:0">
+<button type="button" onclick="clearBuyerSearch()" style="background:#ddd">CLEAR</button>
+</div>
+<p id="buyerSearchCount" style="color:#777;font-size:14px;margin:0 0 10px"></p><div style="overflow:auto"><table width="100%" style="border-collapse:collapse"><thead><tr><th align="left">Name</th><th align="left">Phone</th><th align="left">Tickets</th><th align="left">Amount</th><th align="left">Ticket No.</th></tr></thead><tbody id="buyers"></tbody></table></div></div>
+</section>
+<script>
+let token=localStorage.getItem("kutaAdmin");let timer=null;let approvedBuyers=[];
+async function login(){let r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:username.value,password:password.value})}),d=await r.json();if(!r.ok){error.textContent=d.error;return}token=d.token;localStorage.setItem("kutaAdmin",token);openDash()}
+function openDash(){loginEl.style.display="none";dashboard.style.display="block";load();connect()}
+function logout(){localStorage.removeItem("kutaAdmin");location.reload()}
+async function load(){let r=await fetch("/api/admin/orders",{headers:{Authorization:"Bearer "+token}});if(r.status===401)return logout();let d=await r.json();pc.textContent=d.stats.pending;ac.textContent=d.stats.approved;tc.textContent=d.stats.tickets;let pending=d.orders.filter(x=>x.status==="PENDING"),approved=d.orders.filter(x=>x.status==="APPROVED");requests.innerHTML=pending.length?pending.map(o=>`<div class="request"><b>${o.order_id}</b><p><b>${esc(o.name)}</b> • ${esc(o.phone)}<br>${o.qty} ticket(s) • <b>${o.amount} ETB</b></p><img src="${o.screenshot_data}" alt="Payment screenshot"><div class="actions"><button class="approve" onclick="act('${o.order_id}','APPROVE')">✓ APPROVE</button><button class="reject" onclick="act('${o.order_id}','REJECT')">REJECT</button></div></div>`).join(""):"No pending payments.";approvedBuyers=approved;renderApprovedBuyers();
+function renderApprovedBuyers(){
+  let q=(document.getElementById("buyerSearch").value||"").trim().toLowerCase();
+  let list=approvedBuyers.filter(o=>{
+    let name=String(o.name||"").toLowerCase();
+    let phone=String(o.phone||"").toLowerCase();
+    let ticket=String(o.ticket_no||"").toLowerCase();
+    return !q || name.includes(q) || phone.includes(q) || ticket.includes(q);
+  });
+
+  document.getElementById("buyerSearchCount").textContent =
+    q ? `Found ${list.length} of ${approvedBuyers.length} approved buyer(s)` :
+        `${approvedBuyers.length} approved buyer(s)`;
+
+  buyers.innerHTML=list.map(o=>`<tr>
+    <td>${esc(o.name)}</td>
+    <td>${esc(o.phone)}</td>
+    <td>${o.qty}</td>
+    <td>${o.amount} ETB</td>
+    <td>${esc(o.ticket_no)}</td>
+  </tr>`).join("") ||
+  `<tr><td colspan="5" style="padding:18px;text-align:center;color:#777">No buyer found.</td></tr>`;
+}
+
+function clearBuyerSearch(){
+  document.getElementById("buyerSearch").value="";
+  renderApprovedBuyers();
+}
+
+document.getElementById("buyerSearch").addEventListener("input",renderApprovedBuyers);
+
+async function act(id,a){if(!confirm(a+" this payment?"))return;let r=await fetch("/api/admin/orders/"+id+"/"+a,{method:"POST",headers:{Authorization:"Bearer "+token}});let d=await r.json();if(!r.ok)alert(d.error);load()}
+function connect(){if(timer)clearInterval(timer);let es=new EventSource("/api/admin/stream?token="+encodeURIComponent(token));es.onmessage=e=>{let d=JSON.parse(e.data);if(d.type==="NEW_ORDER"){bell.textContent="🔔 NEW PAYMENT";document.title="🔔 New payment - Kuta Admin";load();new AudioContext().resume?.().catch(()=>{})}else if(d.type==="ORDER_UPDATED")load()};es.onerror=()=>{es.close();timer=setTimeout(connect,3000)}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+const loginEl=document.getElementById("login");
+if(token)openDash();
+</script></body></html>
