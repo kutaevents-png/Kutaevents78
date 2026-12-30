@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KUTA EVENTS — Creating Moments, Connecting Culture</title>
+    <!-- PWA / Installable App Meta Tags -->
+    <meta name="theme-color" content="#120905">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="KUTA EVENTS">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Ethiopic for crisp 'ኩታ' rendering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        espresso: '#120905',
+                        obsidian: '#1B0F0A',
+                        chocolate: '#26160E',
+                        cardborder: '#3D2618',
+                        gold: {
+                            light: '#E5B869',
+                            DEFAULT: '#D4A359',
+                            dark: '#B9843B',
+                            muted: '#8C6531',
+                        },
+                        cream: '#F5EBD6',
+                        tan: '#B89B72',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        ethiopic: ['Noto Sans Ethiopic', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom luxury styling & animations */
+        body {
+            background-color: #0D0603;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(74, 50, 31, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(212, 163, 89, 0.12) 0%, transparent 45%);
+            color: #F5EBD6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #E5B869 0%, #D4A359 45%, #B9843B 100%);
+            color: #1B0F0A;
+            box-shadow: 0 4px 16px rgba(212, 163, 89, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .gold-btn:active {
+            transform: scale(0.97);
+            filter: brightness(0.95);
+        }
+
+        .gold-text {
+            background: linear-gradient(180deg, #F5EBD6 0%, #E5B869 50%, #B9843B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .kuta-card {
+            background: linear-gradient(180deg, rgba(38, 22, 14, 0.96) 0%, rgba(27, 15, 10, 0.98) 100%);
+            border: 1px solid rgba(74, 50, 31, 0.9);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .kuta-logo-ring {
+            background: radial-gradient(circle, rgba(212, 163, 89, 0.16) 0%, rgba(38, 22, 14, 0.9) 62%, rgba(18, 9, 5, 1) 100%);
+            border: 1px solid rgba(212, 163, 89, 0.45);
+            box-shadow: 0 0 28px rgba(212, 163, 89, 0.18), inset 0 0 18px rgba(212, 163, 89, 0.14);
+        }
+
+        /* Subtle scrollbars inside the mobile frame */
+        .app-scroll::-webkit-scrollbar {
+            width: 3px;
+        }
+        .app-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .app-scroll::-webkit-scrollbar-thumb {
+            background: rgba(212, 163, 89, 0.28);
+            border-radius: 999px;
+        }
+
+        /* Phone shell bezel on desktop */
+        @media (min-width: 640px) {
+            .phone-shell {
+                width: 392px;
+                height: 812px;
+                border-radius: 44px;
+                border: 6px solid #2A1B12;
+                box-shadow: 0 30px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(212, 163, 89, 0.22);
+            }
+        }
+        @media (max-width: 639px) {
+            .phone-shell {
+                width: 100%;
+                min-height: calc(100vh - 56px);
+                border-radius: 0;
+            }
+        }
+
+        /* QR Scan line animation */
+        @keyframes scanLine {
+            0% { top: 8%; opacity: 0.4; }
+            50% { top: 88%; opacity: 1; }
+            100% { top: 8%; opacity: 0.4; }
+        }
+        .scan-line {
+            animation: scanLine 2.4s ease-in-out infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.24s ease-out forwards;
+        }
+
+        /* Toast notification */
+        #toast {
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start sm:py-6">
+
+    <!-- Subtle Desktop/Mobile Mode Switcher -->
+    <header class="w-full max-w-[460px] px-3 py-2 sm:mb-4 flex items-center justify-between gap-2 z-50">
+        <div class="flex items-center gap-2">
+            <span class="font-ethiopic font-bold text-gold-light text-base leading-none">ኩታ</span>
+            <button id="install-app-btn" onclick="triggerInstallApp()" class="flex px-2.5 py-1 rounded-full bg-gold/15 border border-gold/45 text-gold-light text-[10px] font-semibold items-center gap-1 hover:bg-gold hover:text-[#1B0F0A] transition">
+                <i data-lucide="download" class="w-3 h-3"></i> Install
+            </button>
+        </div>
+        <div class="flex items-center bg-[#1E120C] border border-cardborder rounded-full p-1 gap-1 shadow-lg">
+            <button onclick="switchMode('splash')" id="mode-btn-splash" class="px-3 py-1.5 rounded-full text-xs font-medium transition-all text-tan hover:text-cream">
+                Splash
+            </button>
+            <button onclick="switchMode('user')" id="mode-btn-user" class="px-3 py-1.5 rounded-full text-xs font-medium transition-all text-tan hover:text-cream">
+                User App
+            </button>
+            <button onclick="switchMode('admin')" id="mode-btn-admin" class="px-3 py-1.5 rounded-full text-xs font-medium transition-all text-tan hover:text-cream">
+                Admin (Nebiyu)
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile App Shell -->
+    <div id="phone-shell" class="phone-shell bg-[#120905] relative overflow-hidden flex flex-col">
+
+        <!-- Simulated iOS Status Bar (visible on desktop shell & splash/screens) -->
+        <div class="h-8 px-6 flex items-center justify-between text-[11px] font-semibold text-cream/90 shrink-0 bg-[#120905] z-30 select-none">
+            <span>9:41</span>
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+                <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                <div class="w-5 h-2.5 border border-cream/70 rounded-[3px] p-[1px] flex items-center">
+                    <div class="w-full h-full bg-cream rounded-[1px]"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Toast Notification (No alert/confirm!) -->
+        <div id="toast" class="pointer-events-none opacity-0 -translate-y-4 absolute top-11 left-4 right-4 z-50 bg-[#2B1A11] border border-gold/50 text-cream px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs">
+            <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-gold shrink-0"></i>
+            <span id="toast-msg" class="leading-snug">Notification</span>
+        </div>
+
+        <!-- Main Dynamic App Content Container -->
+        <main id="app-viewport" class="flex-1 overflow-y-auto app-scroll relative flex flex-col">
+            <!-- Rendered dynamically by JS -->
+        </main>
+
+        <!-- Dynamic Bottom Navigation Container -->
+        <nav id="bottom-nav" class="shrink-0 bg-[#170C07]/95 backdrop-blur-md border-t border-cardborder/80 px-2 pb-4 pt-2 z-30 hidden">
+            <!-- Rendered dynamically by JS -->
+        </nav>
+
+        <!-- Slide-out Drawer Menu (Hamburger Menu) -->
+        <div id="drawer-overlay" onclick="toggleDrawer(false)" class="hidden absolute inset-0 bg-black/65 backdrop-blur-[2px] z-40"></div>
+        <aside id="side-drawer" class="absolute top-0 bottom-0 left-0 w-72 bg-[#1A0E08] border-r border-cardborder z-50 transform -translate-x-full transition-transform duration-250 flex flex-col justify-between p-5">
+            <div>
+                <div class="flex items-center justify-between mb-6 pt-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full kuta-logo-ring flex flex-col items-center justify-center">
+                            <span class="font-ethiopic font-bold text-gold-light text-sm leading-none">ኩታ</span>
+                            <span class="text-[6px] tracking-[0.2em] uppercase text-cream/80 mt-0.5">events</span>
+                        </div>
+                        <div>
+                            <div class="text-sm font-semibold text-cream tracking-wide">KUTA EVENTS</div>
+                            <div class="text-[10px] text-tan">Addis Ababa, Ethiopia</div>
+                        </div>
+                    </div>
+                    <button onclick="toggleDrawer(false)" class="p-1.5 text-tan hover:text-cream rounded-lg">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-1.5 text-sm">
+                    <button onclick="toggleDrawer(false); navigateUser('home')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-cream hover:bg-chocolate transition">
+                        <i data-lucide="home" class="w-4 h-4 text-gold"></i> Home
+                    </button>
+                    <button onclick="toggleDrawer(false); navigateUser('tickets')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-cream hover:bg-chocolate transition">
+                        <i data-lucide="ticket" class="w-4 h-4 text-gold"></i> Buy Ticket
+                    </button>
+                    <button onclick="toggleDrawer(false); navigateUser('my-ticket')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-cream hover:bg-chocolate transition">
+                        <i data-lucide="qr-code" class="w-4 h-4 text-gold"></i> My Tickets
+                    </button>
+                    <button onclick="toggleDrawer(false); navigateUser('communication')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-cream hover:bg-chocolate transition">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-gold"></i> Communication
+                    </button>
+                    <button onclick="toggleDrawer(false); navigateUser('contact')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-cream hover:bg-chocolate transition">
+                        <i data-lucide="phone-call" class="w-4 h-4 text-gold"></i> Contact Us
+                    </button>
+                    <div class="border-t border-cardborder/70 my-3"></div>
+                    <button onclick="toggleDrawer(false); switchMode('admin')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-chocolate border border-gold/40 text-gold-light hover:bg-[#311d13] transition">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i> Admin Panel (Nebiyu)
+                    </button>
+                    <button onclick="toggleDrawer(false); triggerInstallApp()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gold/10 border border-gold/30 text-cream hover:bg-gold/20 transition">
+                        <i data-lucide="download" class="w-4 h-4 text-gold"></i> Install App / Guide
+                    </button>
+                </div>
+            </div>
+            <div class="text-[11px] text-tan text-center pb-2">
+                Creating Moments, Connecting Culture
+            </div>
+        </aside>
+
+        <!-- Modal Container (Add Event, Send Announcement, Generic Info) -->
+        <div id="modal-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+            <div id="modal-content" class="w-full max-w-[360px] bg-[#21130C] border border-gold/40 rounded-3xl p-5 shadow-2xl max-h-[88%] overflow-y-auto app-scroll fade-in">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Subtle Feature Footer (Matches bottom strip of mockup) -->
+    <footer class="hidden sm:flex items-center justify-center gap-6 mt-5 text-[11px] text-tan/90 max-w-4xl px-4">
+        <div class="flex items-center gap-2">
+            <i data-lucide="ticket" class="w-4 h-4 text-gold"></i>
+            <div><span class="text-cream font-medium">Buy Tickets</span> · Easy &amp; Secure</div>
+        </div>
+        <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-gold"></i>
+            <div><span class="text-cream font-medium">All Payments</span> · Telebirr, CBE, Card</div>
+        </div>
+        <div class="flex items-center gap-2">
+            <i data-lucide="bell" class="w-4 h-4 text-gold"></i>
+            <div><span class="text-cream font-medium">Real Time Updates</span></div>
+        </div>
+        <div class="flex items-center gap-2">
+            <i data-lucide="heart" class="w-4 h-4 text-gold"></i>
+            <div>Made with passion by <span class="text-cream font-medium">KUTA EVENTS</span></div>
+        </div>
+    </footer>
+
+    <script>
+        /* =====================================================================
+         * Application State & Persistence
+         * ===================================================================== */
+        const STORAGE_KEY = 'kuta_events_app_state_v1';
+        let splashTimer = null;
+
+        const defaultState = {
+            mode: 'splash',
+            userScreen: 'home',
+            adminScreen: 'dashboard',
+            adminLoggedIn: false,
+            pastEventsTab: 'photos',
+            commTab: 'announcements',
+            searchEventQuery: '',
+            events: [],
+            orders: [],
+            tickets: [],
+            announcements: [],
+            activeTicket: null,
+            lastScanResult: null,
+            booking: {
+                step: 1,
+                eventId: null,
+                ticketType: 'VIP',
+                qty: 1,
+                buyerName: '',
+                buyerPhone: '',
+                buyerEmail: '',
+                paymentMethod: 'Telebirr'
+            }
+        };
+
+        let state = JSON.parse(JSON.stringify(defaultState));
+
+        function saveState() {
+            try {
+                const payload = {
+                    events: state.events,
+                    orders: state.orders,
+                    tickets: state.tickets,
+                    announcements: state.announcements,
+                    activeTicket: state.activeTicket
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('Could not save state to localStorage:', e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.events)) state.events = parsed.events;
+                if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
+                if (Array.isArray(parsed.tickets)) state.tickets = parsed.tickets;
+                if (Array.isArray(parsed.announcements)) state.announcements = parsed.announcements;
+                if (parsed.activeTicket) state.activeTicket = parsed.activeTicket;
+            } catch (e) {
+                console.warn('Could not load state from localStorage:', e);
+            }
+        }
+
+        function navigateUser(screen) {
+            state.mode = 'user';
+            state.userScreen = screen;
+            updateModeSwitcherUI();
+            renderApp();
+        }
+
+        function seedSampleData() {
+            state.events.unshift({
+                id: 'EV-SAMPLE-1',
+                name: 'Kuta Cultural Night 2027',
+                date: 'Jan 18, 2027',
+                time: '6:00 PM',
+                location: 'Skylight Hotel, Addis Ababa',
+                earlyBirdPrice: 350,
+                regularPrice: 500,
+                vipPrice: 1500
+            });
+            state.announcements.unshift({
+                title: 'Welcome to KUTA EVENTS!',
+                body: 'Tickets for Kuta Cultural Night 2027 are now live. Book early for VIP seating.',
+                time: 'Just now'
+            });
+            saveState();
+            showToast('Sample event & announcement loaded!');
+            renderApp();
+        }
+
+        /* =====================================================================
+         * Utility Helpers
+         * ===================================================================== */
+        function showToast(message, icon = 'check-circle-2') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            msgEl.textContent = message;
+            iconEl.setAttribute('data-lucide', icon);
+            lucide.createIcons();
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 2600);
+        }
+
+        function formatETB(num) {
+            return Number(num || 0).toLocaleString('en-US') + ' ETB';
+        }
+
+        function generateTicketId() {
+            const num = String(state.tickets.length + 1).padStart(5, '0');
+            return `KUTA${num}`;
+        }
+
+        // Sharp deterministic inline SVG QR code matching the luxury ticket mockup
+        function renderQrSvg(codeText = 'KUTA00000', size = 128) {
+            let hash = 0;
+            for (let i = 0; i < codeText.length; i++) {
+                hash = ((hash << 5) - hash) + codeText.charCodeAt(i);
+                hash |= 0;
+            }
+            const cells = 21;
+            const rects = [];
+
+            const isFinder = (r, c) => {
+                const topLeft = r < 7 && c < 7;
+                const topRight = r < 7 && c >= cells - 7;
+                const bottomLeft = r >= cells - 7 && c < 7;
+                if (topLeft || topRight || bottomLeft) {
+                    const lr = r >= cells - 7 ? r - (cells - 7) : r;
+                    const lc = c >= cells - 7 ? c - (cells - 7) : c;
+                    if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+                    if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+                    return false;
+                }
+                return null;
+            };
+
+            for (let r = 0; r < cells; r++) {
+                for (let c = 0; c < cells; c++) {
+                    const finder = isFinder(r, c);
+                    let filled = false;
+                    if (finder !== null) {
+                        filled = finder;
+                    } else {
+                        const seed = Math.abs(Math.sin((r * 31 + c * 17 + hash) * 12.9898) * 43758.5453);
+                        filled = (seed - Math.floor(seed)) > 0.48;
+                    }
+                    if (filled) {
+                        rects.push(`<rect x="${c}" y="${r}" width="1" height="1" rx="0.15" fill="#120905"/>`);
+                    }
+                }
+            }
+
+            return `<svg viewBox="0 0 ${cells} ${cells}" width="${size}" height="${size}" class="block rounded-lg bg-white p-1.5" xmlns="http://www.w3.org/2000/svg">${rects.join('')}</svg>`;
+        }
+
+        function renderBrandBadge(sizeClass = 'w-16 h-16', textClass = 'text-2xl', subClass = 'text-[8px]') {
+            return `
+                <div class="${sizeClass} rounded-full kuta-logo-ring flex flex-col items-center justify-center relative shrink-0">
+                    <span class="font-ethiopic font-bold gold-text ${textClass} leading-none tracking-tight">ኩታ</span>
+                    <span class="${subClass} tracking-[0.26em] uppercase text-cream/90 mt-1 font-medium">events</span>
+                </div>
+            `;
+        }
+
+        function updateModeSwitcherUI() {
+            ['splash', 'user', 'admin'].forEach(m => {
+                const btn = document.getElementById('mode-btn-' + m);
+                if (!btn) return;
+                if (state.mode === m) {
+                    btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-gold text-[#1B0F0A] shadow';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-full text-xs font-medium transition-all text-tan hover:text-cream';
+                }
+            });
+        }
+
+        function switchMode(mode) {
+            if (splashTimer) {
+                clearTimeout(splashTimer);
+                splashTimer = null;
+            }
+            state.mode = mode;
+            if (mode === 'user' && !state.userScreen) state.userScreen = 'home';
+            if (mode === 'admin' && !state.adminScreen) state.adminScreen = 'dashboard';
+            updateModeSwitcherUI();
+            renderApp();
+        }
+
+        function navigateAdmin(screen) {
+            state.mode = 'admin';
+            state.adminScreen = screen;
+            updateModeSwitcherUI();
+            renderApp();
+        }
+
+        function toggleDrawer(open) {
+            const overlay = document.getElementById('drawer-overlay');
+            const drawer = document.getElementById('side-drawer');
+            if (open) {
+                overlay.classList.remove('hidden');
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                overlay.classList.add('hidden');
+                drawer.classList.add('-translate-x-full');
+            }
+        }
+
+        function openModal(html) {
+            document.getElementById('modal-content').innerHTML = html;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        /* =====================================================================
+         * Reusable Headers & Bottom Navigation Bars
+         * ===================================================================== */
+        function renderUserTopBar(title, showBack = false, backTarget = 'home') {
+            return `
+                <div class="px-5 pt-2 pb-3 flex items-center justify-between sticky top-0 bg-[#120905]/95 backdrop-blur-md z-20">
+                    ${showBack ? `
+                        <button onclick="navigateUser('${backTarget}')" class="p-2 -ml-2 text-cream hover:text-gold transition">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                    ` : `
+                        <button onclick="toggleDrawer(true)" class="p-2 -ml-2 text-cream hover:text-gold transition">
+                            <i data-lucide="menu" class="w-5 h-5"></i>
+                        </button>
+                    `}
+                    <h1 class="text-[15px] font-semibold tracking-wider text-cream">${title}</h1>
+                    <button onclick="navigateUser('communication')" class="p-2 -mr-2 text-gold hover:text-gold-light transition relative">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        ${state.announcements.length > 0 ? `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-gold-light"></span>` : ''}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderAdminTopBar(title, rightActionHtml = '') {
+            return `
+                <div class="px-5 pt-2 pb-3 flex items-center justify-between sticky top-0 bg-[#120905]/95 backdrop-blur-md z-20">
+                    <button onclick="switchMode('user')" title="Switch to User App" class="p-2 -ml-2 text-cream hover:text-gold transition">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <h1 class="text-[15px] font-semibold tracking-wide text-cream">${title}</h1>
+                    ${rightActionHtml || `
+                        <button onclick="showToast('All systems operational', 'shield-check')" class="p-2 -mr-2 text-gold hover:text-gold-light transition">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                        </button>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderBottomNav() {
+            const navEl = document.getElementById('bottom-nav');
+            if (state.mode === 'splash' || (state.mode === 'admin' && !state.adminLoggedIn)) {
+                navEl.classList.add('hidden');
+                return;
+            }
+            navEl.classList.remove('hidden');
+
+            if (state.mode === 'user') {
+                const items = [
+                    { id: 'home', label: 'Home', icon: 'home' },
+                    { id: 'tickets', label: 'Tickets', icon: 'ticket' },
+                    { id: 'schedule', label: 'Schedule', icon: 'calendar' },
+                    { id: 'past-events', label: 'Past Events', icon: 'image' },
+                    { id: 'profile', label: 'Profile', icon: 'user' },
+                ];
+                navEl.innerHTML = `
+                    <div class="grid grid-cols-5 gap-1">
+                        ${items.map(it => {
+                            const active = state.userScreen === it.id || (it.id === 'tickets' && (state.userScreen === 'buy-ticket' || state.userScreen === 'my-ticket'));
+                            return `
+                                <button onclick="navigateUser('${it.id}')" class="flex flex-col items-center justify-center py-1 rounded-xl transition ${active ? 'text-gold-light' : 'text-tan hover:text-cream'}">
+                                    <i data-lucide="${it.icon}" class="w-5 h-5 ${active ? 'fill-gold/20 stroke-[2.2]' : 'stroke-[1.7]'}"></i>
+                                    <span class="text-[10px] mt-1 font-medium truncate">${it.label}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                const items = [
+                    { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+                    { id: 'events', label: 'Events', icon: 'calendar-plus' },
+                    { id: 'orders', label: 'Orders', icon: 'shopping-bag' },
+                    { id: 'scan', label: 'Scan', icon: 'scan-line' },
+                    { id: 'more', label: 'More', icon: 'more-horizontal' },
+                ];
+                navEl.innerHTML = `
+                    <div class="grid grid-cols-5 gap-1">
+                        ${items.map(it => {
+                            const active = state.adminScreen === it.id;
+                            return `
+                                <button onclick="navigateAdmin('${it.id}')" class="flex flex-col items-center justify-center py-1 rounded-xl transition ${active ? 'text-gold-light' : 'text-tan hover:text-cream'}">
+                                    <i data-lucide="${it.icon}" class="w-5 h-5 ${active ? 'stroke-[2.2]' : 'stroke-[1.7]'}"></i>
+                                    <span class="text-[10px] mt-1 font-medium truncate">${it.label}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        /* =====================================================================
+         * SPLASH SCREEN
+         * ===================================================================== */
+        function renderSplash() {
+            return `
+                <div onclick="switchMode('user')" class="flex-1 flex flex-col items-center justify-center px-8 py-12 cursor-pointer relative overflow-hidden" style="background: radial-gradient(circle at 50% 40%, #2C180E 0%, #150A05 60%, #0D0603 100%);">
+                    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#D4A359 1px, transparent 1px); background-size: 28px 28px;"></div>
+                    
+                    <div class="fade-in flex flex-col items-center text-center z-10">
+                        <div class="p-3 rounded-full border border-gold/25 bg-gold/5 mb-8">
+                            ${renderBrandBadge('w-44 h-44', 'text-6xl', 'text-xs')}
+                        </div>
+
+                        <h1 class="text-2xl font-bold tracking-[0.22em] text-cream mb-2">KUTA EVENTS</h1>
+                        <p class="text-xs text-tan leading-relaxed tracking-wide">Creating Moments<br>Connecting Culture</p>
+
+                        <!-- Gold Loading Spinner -->
+                        <div class="mt-12 w-7 h-7 rounded-full border-2 border-gold/25 border-t-gold animate-spin"></div>
+
+                        <button onclick="event.stopPropagation(); switchMode('user')" class="mt-8 px-6 py-2.5 rounded-full border border-gold/40 bg-chocolate/70 text-gold-light text-xs font-medium hover:bg-gold hover:text-[#1B0F0A] transition">
+                            Tap to Enter
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+         * USER APP SCREENS (1 - 10)
+         * ===================================================================== */
+        function renderUserHome() {
+            const upcomingHtml = state.events.length === 0 ? `
+                <div class="kuta-card rounded-2xl py-8 px-4 flex flex-col items-center justify-center text-center">
+                    <i data-lucide="calendar-days" class="w-8 h-8 text-tan/60 mb-2.5 stroke-[1.5]"></i>
+                    <p class="text-xs font-medium text-tan">No upcoming events yet.</p>
+                    <p class="text-[11px] text-tan/70 mt-0.5">New events will appear here.</p>
+                </div>
+            ` : `
+                <div class="space-y-2.5">
+                    ${state.events.slice(0, 2).map(ev => `
+                        <div onclick="startBooking('${ev.id}')" class="kuta-card rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer hover:border-gold/60 transition">
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-semibold text-cream truncate">${ev.name}</h3>
+                                <div class="flex items-center gap-2 text-[11px] text-tan mt-1">
+                                    <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3 text-gold"></i> ${ev.date}</span>
+                                </div>
+                                <div class="text-[11px] text-tan/80 truncate mt-0.5">${ev.location}</div>
+                            </div>
+                            <button class="gold-btn px-3.5 py-2 rounded-xl text-[11px] font-semibold shrink-0">Buy</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            const quickActions = [
+                { label: 'Buy Ticket', icon: 'ticket', target: 'tickets' },
+                { label: 'Event Schedule', icon: 'calendar-clock', target: 'schedule' },
+                { label: 'Past Events', icon: 'images', target: 'past-events' },
+                { label: 'Communication', icon: 'message-circle', target: 'communication' },
+                { label: 'Contact Us', icon: 'phone-call', target: 'contact' },
+                { label: 'My Tickets', icon: 'qr-code', target: 'my-ticket' },
+            ];
+
+            return `
+                ${renderUserTopBar('KUTA EVENTS')}
+                <div class="px-5 pb-6 space-y-5 fade-in">
+                    <!-- Welcome Banner Card -->
+                    <div class="kuta-card rounded-2xl p-4 flex items-center gap-4 relative overflow-hidden">
+                        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-gold/10 blur-xl"></div>
+                        ${renderBrandBadge('w-16 h-16', 'text-2xl', 'text-[7px]')}
+                        <div class="z-10">
+                            <p class="text-[11px] text-tan">Welcome to</p>
+                            <h2 class="text-base font-bold text-gold-light tracking-wide">KUTA EVENTS</h2>
+                            <p class="text-[11px] text-cream/85 mt-0.5 leading-snug">Experience Culture,<br>Celebrate Moments.</p>
+                            <div class="flex items-center gap-1.5 mt-2">
+                                <span class="w-4 h-1 rounded-full bg-gold"></span>
+                                <span class="w-1.5 h-1 rounded-full bg-tan/40"></span>
+                                <span class="w-1.5 h-1 rounded-full bg-tan/40"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Events Section -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h3 class="text-sm font-semibold text-cream">Upcoming Events</h3>
+                            <button onclick="navigateUser('tickets')" class="text-xs text-gold hover:text-gold-light font-medium">View All</button>
+                        </div>
+                        ${upcomingHtml}
+                    </div>
+
+                    <!-- 2x3 Quick-Action Grid -->
+                    <div class="grid grid-cols-2 gap-3">
+                        ${quickActions.map(qa => `
+                            <button onclick="navigateUser('${qa.target}')" class="kuta-card rounded-2xl p-4 flex flex-col items-center justify-center text-center hover:border-gold/60 active:scale-[0.98] transition">
+                                <div class="w-10 h-10 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center mb-2">
+                                    <i data-lucide="${qa.icon}" class="w-5 h-5 text-gold"></i>
+                                </div>
+                                <span class="text-xs font-medium text-cream">${qa.label}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderUserTickets() {
+            const listHtml = state.events.length === 0 ? `
+                <div class="flex-1 flex flex-col items-center justify-center text-center py-16 px-4">
+                    <div class="w-20 h-20 rounded-2xl bg-chocolate/70 border border-cardborder flex items-center justify-center mb-5">
+                        <i data-lucide="calendar-x" class="w-10 h-10 text-tan/60 stroke-[1.4]"></i>
+                    </div>
+                    <h3 class="text-sm font-semibold text-cream">No events available yet.</h3>
+                    <p class="text-xs text-tan mt-1">Please check back later.</p>
+                    <button onclick="showToast('Events refreshed', 'refresh-cw')" class="gold-btn mt-7 w-full max-w-[260px] py-3 rounded-xl text-sm font-semibold">
+                        Refresh
+                    </button>
+                </div>
+            ` : `
+                <div class="space-y-3 mt-2">
+                    ${state.events.map(ev => `
+                        <div class="kuta-card rounded-2xl p-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-bold text-cream">${ev.name}</h3>
+                                    <p class="text-[11px] text-tan mt-1 flex items-center gap-1.5">
+                                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-gold"></i> ${ev.date}
+                                    </p>
+                                    <p class="text-[11px] text-tan mt-0.5 flex items-center gap-1.5">
+                                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold"></i> ${ev.location}
+                                    </p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-gold/15 text-gold-light border border-gold/30">Live</span>
+                            </div>
+                            <div class="flex items-center justify-between mt-4 pt-3 border-t border-cardborder/70">
+                                <div class="text-[11px] text-tan">
+                                    From <span class="text-cream font-semibold">${formatETB(ev.regularPrice)}</span>
+                                </div>
+                                <button onclick="startBooking('${ev.id}')" class="gold-btn px-4 py-2 rounded-xl text-xs font-semibold">
+                                    Select Event
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            return `
+                ${renderUserTopBar('Tickets', true, 'home')}
+                <div class="px-5 pb-6 flex-1 flex flex-col fade-in">
+                    <h2 class="text-base font-semibold text-cream mb-3">Choose Your Event</h2>
+                    ${listHtml}
+                </div>
+            `;
+        }
+
+        function startBooking(eventId) {
+            state.booking = {
+                step: 2,
+                eventId,
+                ticketType: 'VIP',
+                qty: 1,
+                buyerName: '',
+                buyerPhone: '',
+                buyerEmail: '',
+                paymentMethod: 'Telebirr'
+            };
+            navigateUser('buy-ticket');
+        }
+
+        function getUnitPrice(ev, ticketType) {
+            if (!ev) return 0;
+            if (ticketType === 'VIP') return Number(ev.vipPrice || 1500);
+            if (ticketType === 'Early Bird') return Number(ev.earlyBirdPrice || Math.round((ev.regularPrice || 500) * 0.7));
+            return Number(ev.regularPrice || 500);
+        }
+
+        function renderBuyTicket() {
+            const steps = [
+                { n: 1, label: 'Event' },
+                { n: 2, label: 'Ticket' },
+                { n: 3, label: 'Details' },
+                { n: 4, label: 'Payment' },
+                { n: 5, label: 'Confirm' },
+            ];
+
+            const stepper = `
+                <div class="flex items-center justify-between px-1 mb-6 relative">
+                    <div class="absolute left-4 right-4 top-3.5 h-[1px] bg-cardborder z-0"></div>
+                    ${steps.map(s => {
+                        const active = state.booking.step === s.n;
+                        const done = state.booking.step > s.n;
+                        return `
+                            <div class="flex flex-col items-center z-10">
+                                <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border ${active || done ? 'bg-gold text-[#1B0F0A] border-gold-light shadow' : 'bg-chocolate text-tan border-cardborder'}">
+                                    ${done ? '✓' : s.n}
+                                </div>
+                                <span class="text-[9px] mt-1.5 ${active ? 'text-gold-light font-semibold' : 'text-tan'}">${s.label}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            if (state.events.length === 0) {
+                return `
+                    ${renderUserTopBar('Buy Ticket', true, 'tickets')}
+                    <div class="px-5 pb-6 flex-1 flex flex-col fade-in">
+                        ${stepper}
+                        <div class="flex-1 flex flex-col items-center justify-center text-center py-12 px-4">
+                            <div class="w-20 h-20 rounded-2xl bg-chocolate/70 border border-cardborder flex items-center justify-center mb-5">
+                                <i data-lucide="calendar-off" class="w-10 h-10 text-tan/60 stroke-[1.4]"></i>
+                            </div>
+                            <h3 class="text-sm font-semibold text-cream">No events available yet.</h3>
+                            <p class="text-xs text-tan mt-1 leading-relaxed">When events are published,<br>you will be able to buy tickets here.</p>
+                            <button onclick="navigateUser('home')" class="gold-btn mt-7 w-full max-w-[260px] py-3 rounded-xl text-sm font-semibold">
+                                Back to Home
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const ev = state.events.find(e => e.id === state.booking.eventId) || state.events[0];
+            const earlyPrice = getUnitPrice(ev, 'Early Bird');
+            const regPrice = getUnitPrice(ev, 'Regular');
+            const vipPrice = getUnitPrice(ev, 'VIP');
+            const unitPrice = getUnitPrice(ev, state.booking.ticketType);
+            const totalPrice = unitPrice * Number(state.booking.qty || 1);
+
+            let bodyHtml = '';
+            if (state.booking.step === 2) {
+                bodyHtml = `
+                    <div class="kuta-card rounded-2xl p-4 mb-4">
+                        <div class="text-xs text-gold font-medium mb-1">Selected Event</div>
+                        <div class="text-sm font-bold text-cream">${ev.name}</div>
+                        <div class="text-[11px] text-tan mt-1">${ev.date}${ev.time ? ' · ' + ev.time : ''} · ${ev.location}</div>
+                    </div>
+                    <h3 class="text-xs font-semibold text-cream mb-2.5">Select Ticket Type</h3>
+                    <div class="space-y-2.5 mb-4">
+                        <button onclick="state.booking.ticketType='Early Bird'; renderApp();" class="w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition ${state.booking.ticketType==='Early Bird' ? 'bg-chocolate border-gold' : 'bg-[#1D100A] border-cardborder'}">
+                            <div>
+                                <div class="text-sm font-semibold text-cream">Early Bird</div>
+                                <div class="text-[11px] text-tan">Limited discounted entry</div>
+                            </div>
+                            <div class="text-sm font-bold text-gold-light">${formatETB(earlyPrice)}</div>
+                        </button>
+                        <button onclick="state.booking.ticketType='Regular'; renderApp();" class="w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition ${state.booking.ticketType==='Regular' ? 'bg-chocolate border-gold' : 'bg-[#1D100A] border-cardborder'}">
+                            <div>
+                                <div class="text-sm font-semibold text-cream">Regular</div>
+                                <div class="text-[11px] text-tan">Standard entrance access</div>
+                            </div>
+                            <div class="text-sm font-bold text-gold-light">${formatETB(regPrice)}</div>
+                        </button>
+                        <button onclick="state.booking.ticketType='VIP'; renderApp();" class="w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition ${state.booking.ticketType==='VIP' ? 'bg-chocolate border-gold' : 'bg-[#1D100A] border-cardborder'}">
+                            <div>
+                                <div class="text-sm font-semibold text-cream">VIP</div>
+                                <div class="text-[11px] text-tan">Front row lounge &amp; hospitality</div>
+                            </div>
+                            <div class="text-sm font-bold text-gold-light">${formatETB(vipPrice)}</div>
+                        </button>
+                    </div>
+                    <div class="kuta-card rounded-2xl px-4 py-3 flex items-center justify-between mb-5">
+                        <span class="text-xs font-medium text-cream">Quantity</span>
+                        <div class="flex items-center gap-3">
+                            <button onclick="if(state.booking.qty>1){state.booking.qty--; renderApp();}" class="w-7 h-7 rounded-full border border-cardborder bg-[#150B06] text-cream font-bold flex items-center justify-center hover:border-gold">-</button>
+                            <span class="text-sm font-bold text-gold-light w-4 text-center">${state.booking.qty}</span>
+                            <button onclick="if(state.booking.qty<10){state.booking.qty++; renderApp();}" class="w-7 h-7 rounded-full border border-cardborder bg-[#150B06] text-cream font-bold flex items-center justify-center hover:border-gold">+</button>
+                        </div>
+                    </div>
+                    <button onclick="state.booking.step=3; renderApp();" class="gold-btn w-full py-3 rounded-xl text-sm font-semibold">
+                        Continue — ${formatETB(totalPrice)}
+                    </button>
+                `;
+            } else if (state.booking.step === 3) {
+                bodyHtml = `
+                    <div class="kuta-card rounded-2xl p-4 space-y-3.5 mb-5">
+                        <div>
+                            <label class="block text-[11px] text-tan mb-1">Full Name</label>
+                            <input id="bk-name" type="text" value="${state.booking.buyerName}" placeholder="e.g. Abebe Kebede" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-tan mb-1">Phone Number</label>
+                            <input id="bk-phone" type="tel" value="${state.booking.buyerPhone}" placeholder="09xxxxxxxx" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-tan mb-1">Email (optional)</label>
+                            <input id="bk-email" type="email" value="${state.booking.buyerEmail}" placeholder="you@example.com" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+                    <div class="flex gap-2.5">
+                        <button onclick="state.booking.step=2; renderApp();" class="w-1/3 py-3 rounded-xl border border-cardborder text-cream text-xs font-medium">Back</button>
+                        <button onclick="saveBookingDetails()" class="gold-btn flex-1 py-3 rounded-xl text-sm font-semibold">Continue</button>
+                    </div>
+                `;
+            } else if (state.booking.step === 4) {
+                const methods = ['Telebirr', 'CBE Birr', 'Bank Transfer', 'Card'];
+                bodyHtml = `
+                    <h3 class="text-xs font-semibold text-cream mb-2.5">Choose Payment Method</h3>
+                    <div class="space-y-2.5 mb-5">
+                        ${methods.map(m => `
+                            <button onclick="state.booking.paymentMethod='${m}'; renderApp();" class="w-full p-3.5 rounded-2xl border flex items-center justify-between transition ${state.booking.paymentMethod===m ? 'bg-chocolate border-gold' : 'bg-[#1D100A] border-cardborder'}">
+                                <span class="text-sm font-medium text-cream">${m}</span>
+                                <span class="w-4 h-4 rounded-full border ${state.booking.paymentMethod===m ? 'border-gold bg-gold' : 'border-tan'}"></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="flex gap-2.5">
+                        <button onclick="state.booking.step=3; renderApp();" class="w-1/3 py-3 rounded-xl border border-cardborder text-cream text-xs font-medium">Back</button>
+                        <button onclick="state.booking.step=5; renderApp();" class="gold-btn flex-1 py-3 rounded-xl text-sm font-semibold">Review Order</button>
+                    </div>
+                `;
+            } else if (state.booking.step === 5) {
+                bodyHtml = `
+                    <div class="kuta-card rounded-2xl p-4 space-y-2.5 text-xs mb-5">
+                        <div class="flex justify-between"><span class="text-tan">Event</span><span class="text-cream font-semibold">${ev.name}</span></div>
+                        <div class="flex justify-between"><span class="text-tan">Ticket Type</span><span class="text-gold-light font-semibold">${state.booking.ticketType} × ${state.booking.qty}</span></div>
+                        <div class="flex justify-between"><span class="text-tan">Buyer</span><span class="text-cream">${state.booking.buyerName || 'Guest User'}</span></div>
+                        <div class="flex justify-between"><span class="text-tan">Payment</span><span class="text-cream">${state.booking.paymentMethod}</span></div>
+                        <div class="border-t border-cardborder pt-2.5 flex justify-between text-sm">
+                            <span class="text-tan">Total</span>
+                            <span class="text-gold-light font-bold">${formatETB(totalPrice)}</span>
+                        </div>
+                    </div>
+                    <button onclick="completePurchase()" class="gold-btn w-full py-3.5 rounded-xl text-sm font-semibold">
+                        Confirm &amp; Pay ${formatETB(totalPrice)}
+                    </button>
+                `;
+            }
+
+            return `
+                ${renderUserTopBar('Buy Ticket', true, 'tickets')}
+                <div class="px-5 pb-6 flex-1 flex flex-col fade-in">
+                    ${stepper}
+                    ${bodyHtml}
+                </div>
+            `;
+        }
+
+        function saveBookingDetails() {
+            const name = document.getElementById('bk-name').value.trim();
+            const phone = document.getElementById('bk-phone').value.trim();
+            const email = document.getElementById('bk-email').value.trim();
+            state.booking.buyerName = name || 'Guest User';
+            state.booking.buyerPhone = phone || '09xxxxxxxx';
+            state.booking.buyerEmail = email;
+            state.booking.step = 4;
+            renderApp();
+        }
+
+        function completePurchase() {
+            const ev = state.events.find(e => e.id === state.booking.eventId) || state.events[0];
+            const unitPrice = getUnitPrice(ev, state.booking.ticketType);
+            const qty = Number(state.booking.qty || 1);
+            const amount = unitPrice * qty;
+            const ticketId = generateTicketId();
+
+            const ticket = {
+                id: ticketId,
+                eventName: ev.name,
+                ticketType: qty > 1 ? `${state.booking.ticketType} (×${qty})` : state.booking.ticketType,
+                date: ev.date + (ev.time ? ` · ${ev.time}` : ''),
+                location: ev.location,
+                buyerName: state.booking.buyerName || 'Guest User',
+                buyerPhone: state.booking.buyerPhone || '09xxxxxxxx',
+                paymentMethod: state.booking.paymentMethod,
+                amount,
+                validated: false,
+                createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            state.tickets.unshift(ticket);
+            state.orders.unshift(ticket);
+            state.activeTicket = ticket;
+            saveState();
+            showToast('Payment Successful! Ticket issued.');
+            navigateUser('my-ticket');
+        }
+
+        function renderMyTicket() {
+            const t = state.activeTicket || {
+                id: 'KUTA00000',
+                eventName: 'EVENT NAME',
+                ticketType: 'VIP',
+                date: 'To be announced',
+                location: 'To be announced'
+            };
+
+            return `
+                ${renderUserTopBar('My Ticket', true, 'home')}
+                <div class="px-5 pb-6 flex flex-col items-center fade-in">
+                    <div class="flex items-center gap-1.5 text-emerald-400 text-xs font-semibold mb-0.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        Payment Successful!
+                    </div>
+                    <p class="text-[11px] text-tan mb-4">Your ticket is confirmed.</p>
+
+                    <!-- Cream & Gold Digital Ticket Card -->
+                    <div class="w-full rounded-3xl overflow-hidden shadow-2xl border-2 border-gold/70 bg-[#EFE0C2] text-[#2A180D]">
+                        <!-- Dark Brown Header inside Ticket -->
+                        <div class="bg-gradient-to-b from-[#2A170D] to-[#1A0D07] py-5 flex flex-col items-center justify-center relative">
+                            ${renderBrandBadge('w-16 h-16', 'text-2xl', 'text-[7px]')}
+                        </div>
+
+                        <div class="px-5 pt-4 pb-5 text-center">
+                            <h2 class="text-sm font-extrabold tracking-wider uppercase text-[#2A180D]">${t.eventName}</h2>
+                            <p class="text-[11px] text-[#6E533B] mt-0.5">${t.date === 'To be announced' ? 'To be announced' : t.location}</p>
+
+                            <div class="my-4 border-t border-dashed border-[#B9966B]/80"></div>
+
+                            <div class="space-y-2 text-xs text-left">
+                                <div class="flex justify-between">
+                                    <span class="text-[#785C43]">Ticket Type</span>
+                                    <span class="font-bold text-[#2A180D]">${t.ticketType}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-[#785C43]">Ticket ID</span>
+                                    <span class="font-bold text-[#2A180D] tracking-wide">${t.id}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-[#785C43]">Date</span>
+                                    <span class="font-medium text-[#2A180D]">${t.date}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-[#785C43]">Location</span>
+                                    <span class="font-medium text-[#2A180D]">${t.location}</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 flex justify-center">
+                                ${renderQrSvg(t.id, 126)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-tan text-center mt-4 leading-relaxed">
+                        Show this QR code at the entrance<br>
+                        <span class="text-cream/90">Thank you for being part of KUTA EVENTS!</span>
+                    </p>
+
+                    <div class="w-full flex gap-2.5 mt-4">
+                        <button onclick="downloadActiveTicket()" class="gold-btn flex-1 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Save Ticket
+                        </button>
+                        <button onclick="copyTicketId('${t.id}')" class="px-4 py-2.5 rounded-xl border border-gold/40 text-gold-light text-xs font-medium hover:bg-chocolate transition flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy ID
+                        </button>
+                    </div>
+
+                    ${state.tickets.length > 1 ? `
+                        <div class="w-full mt-5">
+                            <h3 class="text-xs font-semibold text-cream mb-2 text-left">All My Tickets (${state.tickets.length})</h3>
+                            <div class="space-y-2">
+                                ${state.tickets.map(tk => `
+                                    <button onclick="state.activeTicket = state.tickets.find(x => x.id === '${tk.id}'); renderApp();" class="w-full kuta-card rounded-xl px-3.5 py-2.5 flex items-center justify-between text-left ${tk.id === t.id ? 'border-gold' : ''}">
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-semibold text-cream truncate">${tk.eventName}</div>
+                                            <div class="text-[10px] text-tan">${tk.id} · ${tk.ticketType}</div>
+                                        </div>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full ${tk.validated ? 'bg-emerald-500/20 text-emerald-300' : 'bg-gold/15 text-gold-light'}">${tk.validated ? 'Used' : 'Valid'}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function copyTicketId(id) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = id;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(`Copied Ticket ID: ${id}`, 'copy');
+            } catch (e) {
+                showToast(`Ticket ID: ${id}`, 'ticket');
+            }
+        }
+
+        function downloadActiveTicket() {
+            const t = state.activeTicket || {
+                id: 'KUTA00000',
+                eventName: 'KUTA EVENTS',
+                ticketType: 'VIP',
+                date: 'To be announced',
+                location: 'Addis Ababa, Ethiopia'
+            };
+            const svgCard = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="520" viewBox="0 0 420 520">
+                <rect width="420" height="520" rx="28" fill="#EFE0C2" stroke="#D4A359" stroke-width="6"/>
+                <rect width="420" height="140" rx="24" fill="#1B0F0A"/>
+                <circle cx="210" cy="70" r="44" fill="#26160E" stroke="#D4A359" stroke-width="2.5"/>
+                <text x="210" y="76" text-anchor="middle" font-family="serif" font-weight="700" font-size="30" fill="#E5B869">ኩታ</text>
+                <text x="210" y="96" text-anchor="middle" font-family="sans-serif" letter-spacing="4" font-size="8" fill="#F5EBD6">EVENTS</text>
+                <text x="210" y="195" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="20" fill="#2A180D">${String(t.eventName).replace(/[<>&"]/g, '')}</text>
+                <text x="210" y="220" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#6E533B">${String(t.location).replace(/[<>&"]/g, '')}</text>
+                <line x1="36" y1="248" x2="384" y2="248" stroke="#B9966B" stroke-width="1.5" stroke-dasharray="6,6"/>
+                <text x="40" y="286" font-family="sans-serif" font-size="14" fill="#785C43">Ticket Type</text>
+                <text x="380" y="286" text-anchor="end" font-family="sans-serif" font-weight="700" font-size="14" fill="#2A180D">${String(t.ticketType).replace(/[<>&"]/g, '')}</text>
+                <text x="40" y="320" font-family="sans-serif" font-size="14" fill="#785C43">Ticket ID</text>
+                <text x="380" y="320" text-anchor="end" font-family="sans-serif" font-weight="700" font-size="14" fill="#2A180D">${t.id}</text>
+                <text x="40" y="354" font-family="sans-serif" font-size="14" fill="#785C43">Date</text>
+                <text x="380" y="354" text-anchor="end" font-family="sans-serif" font-weight="600" font-size="14" fill="#2A180D">${String(t.date).replace(/[<>&"]/g, '')}</text>
+                <rect x="130" y="382" width="160" height="84" rx="12" fill="#1B0F0A"/>
+                <text x="210" y="422" text-anchor="middle" font-family="monospace" font-weight="700" font-size="22" fill="#E5B869">${t.id}</text>
+                <text x="210" y="446" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#F5EBD6">VERIFIED DIGITAL PASS</text>
+                <text x="210" y="496" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6E533B">Show this pass at the entrance · KUTA EVENTS</text>
+            </svg>`;
+            const blob = new Blob([svgCard], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${t.id}-kuta-ticket.svg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Saved ticket ${t.id}!`, 'download');
+        }
+
+        function renderSchedule() {
+            const content = state.events.length === 0 ? `
+                <div class="flex-1 flex flex-col items-center justify-center text-center py-20">
+                    <i data-lucide="calendar-clock" class="w-12 h-12 text-tan/55 mb-4 stroke-[1.3]"></i>
+                    <h3 class="text-sm font-semibold text-cream">No schedule available yet.</h3>
+                    <p class="text-xs text-tan mt-1">It will be updated soon.</p>
+                </div>
+            ` : `
+                <div class="space-y-3 mt-2">
+                    ${state.events.map(ev => `
+                        <div class="kuta-card rounded-2xl p-4 flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-gold/15 border border-gold/30 flex flex-col items-center justify-center shrink-0">
+                                <i data-lucide="calendar" class="w-5 h-5 text-gold"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-semibold text-cream truncate">${ev.name}</div>
+                                <div class="text-[11px] text-gold-light mt-0.5">${ev.date}</div>
+                                <div class="text-[11px] text-tan truncate">${ev.location}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            return `
+                ${renderUserTopBar('Schedule')}
+                <div class="px-5 pb-6 flex-1 flex flex-col fade-in">
+                    ${content}
+                </div>
+            `;
+        }
+
+        function renderPastEvents() {
+            return `
+                ${renderUserTopBar('Past Events')}
+                <div class="px-5 pb-6 flex-1 flex flex-col fade-in">
+                    <div class="grid grid-cols-2 border-b border-cardborder mb-4">
+                        <button onclick="state.pastEventsTab='photos'; renderApp();" class="pb-2.5 text-xs font-semibold transition border-b-2 ${state.pastEventsTab==='photos' ? 'text-gold-light border-gold' : 'text-tan border-transparent'}">Photos</button>
+                        <button onclick="state.pastEventsTab='videos'; renderApp();" class="pb-2.5 text-xs font-semibold transition border-b-2 ${state.pastEventsTab==='videos' ? 'text-gold-light border-gold' : 'text-tan border-transparent'}">Videos</button>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center justify-center text-center py-20">
+                        <i data-lucide="${state.pastEventsTab==='photos' ? 'image' : 'video'}" class="w-12 h-12 text-tan/55 mb-4 stroke-[1.3]"></i>
+                        <h3 class="text-sm font-semibold text-cream">No past events yet.</h3>
+                        <p class="text-xs text-tan mt-1">Photos and videos will appear here.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCommunication() {
+            const list = state.commTab === 'announcements' ? state.announcements : [];
+            const content = list.length === 0 ? `
+                <div class="flex-1 flex flex-col items-center justify-center text-center py-20">
+                    <i data-lucide="${state.commTab==='announcements' ? 'megaphone' : 'message-square'}" class="w-12 h-12 text-tan/55 mb-4 stroke-[1.3]"></i>
+                    <h3 class="text-sm font-semibold text-cream">${state.commTab==='announcements' ? 'No announcements yet.' : 'No messages yet.'}</h3>
+                    <p class="text-xs text-tan mt-1">We will keep you updated<br>with the latest news.</p>
+                </div>
+            ` : `
+                <div class="space-y-3 mt-2">
+                    ${list.map(a => `
+                        <div class="kuta-card rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-bold text-gold-light flex items-center gap-1.5">
+                                    <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> ${a.title}
+                                </span>
+                                <span class="text-[10px] text-tan">${a.time}</span>
+                            </div>
+                            <p class="text-xs text-cream/90 leading-relaxed">${a.body}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            return `
+                ${renderUserTopBar('Communication', true, 'home')}
+                <div class="px-5 pb-6 flex-1 flex flex-col fade-in">
+                    <div class="grid grid-cols-2 border-b border-cardborder mb-4">
+                        <button onclick="state.commTab='announcements'; renderApp();" class="pb-2.5 text-xs font-semibold transition border-b-2 ${state.commTab==='announcements' ? 'text-gold-light border-gold' : 'text-tan border-transparent'}">Announcements</button>
+                        <button onclick="state.commTab='messages'; renderApp();" class="pb-2.5 text-xs font-semibold transition border-b-2 ${state.commTab==='messages' ? 'text-gold-light border-gold' : 'text-tan border-transparent'}">Messages</button>
+                    </div>
+                    ${content}
+                </div>
+            `;
+        }
+
+        function renderContactUs() {
+            const items = [
+                { icon: 'phone', value: '0978167982', href: 'tel:0978167982' },
+                { icon: 'phone', value: '0964152349', href: 'tel:0964152349' },
+                { icon: 'mail', value: 'kutaevents@gmail.com', href: 'mailto:kutaevents@gmail.com' },
+                { icon: 'map-pin', value: 'Addis Ababa, Ethiopia', href: '#' },
+            ];
+            return `
+                ${renderUserTopBar('Contact Us')}
+                <div class="px-5 pb-6 flex flex-col items-center fade-in">
+                    <div class="my-3">${renderBrandBadge('w-20 h-20', 'text-3xl', 'text-[8px]')}</div>
+                    <h2 class="text-base font-bold text-cream mt-1">Get in Touch</h2>
+                    <p class="text-xs text-tan mb-5">We are here for you!</p>
+
+                    <div class="w-full space-y-2.5">
+                        ${items.map(it => `
+                            <a href="${it.href}" onclick="${it.href==='#' ? `event.preventDefault(); showToast('Addis Ababa, Ethiopia', 'map-pin')` : ''}" class="kuta-card rounded-2xl px-4 py-3.5 flex items-center gap-3.5 hover:border-gold/60 transition">
+                                <div class="w-8 h-8 rounded-full bg-gold/15 flex items-center justify-center shrink-0">
+                                    <i data-lucide="${it.icon}" class="w-4 h-4 text-gold"></i>
+                                </div>
+                                <span class="text-xs font-medium text-cream">${it.value}</span>
+                            </a>
+                        `).join('')}
+                    </div>
+
+                    <div class="mt-6 text-center w-full">
+                        <h3 class="text-xs font-semibold text-cream mb-3">Follow Us</h3>
+                        <div class="flex items-center justify-center gap-4">
+                            <button onclick="showToast('Opening Facebook...', 'globe')" class="w-10 h-10 rounded-full bg-gold text-[#1B0F0A] flex items-center justify-center font-bold text-sm hover:scale-105 transition">f</button>
+                            <button onclick="showToast('Opening Instagram...', 'instagram')" class="w-10 h-10 rounded-full bg-gold text-[#1B0F0A] flex items-center justify-center hover:scale-105 transition"><i data-lucide="instagram" class="w-5 h-5"></i></button>
+                            <button onclick="showToast('Opening TikTok...', 'music-2')" class="w-10 h-10 rounded-full bg-gold text-[#1B0F0A] flex items-center justify-center hover:scale-105 transition"><i data-lucide="music-2" class="w-5 h-5"></i></button>
+                            <button onclick="showToast('Opening Telegram...', 'send')" class="w-10 h-10 rounded-full bg-gold text-[#1B0F0A] flex items-center justify-center hover:scale-105 transition"><i data-lucide="send" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProfile() {
+            const menu = [
+                { label: 'My Tickets', icon: 'ticket', action: "navigateUser('my-ticket')" },
+                { label: 'My Orders', icon: 'shopping-bag', action: "showToast('You have ' + state.orders.length + ' order(s)', 'shopping-bag')" },
+                { label: 'Profile Information', icon: 'user-check', action: "showToast('Guest profile active', 'user')" },
+                { label: 'Change Password', icon: 'lock', action: "showToast('Sign in to change password', 'lock')" },
+                { label: 'Notification Settings', icon: 'bell', action: "showToast('Notifications enabled', 'bell')" },
+                { label: 'Help & Support', icon: 'help-circle', action: "navigateUser('contact')" },
+                { label: 'About Us', icon: 'info', action: "showToast('KUTA EVENTS · Addis Ababa', 'info')" },
+                { label: 'Log Out', icon: 'log-out', action: "switchMode('splash')" },
+            ];
+            return `
+                ${renderUserTopBar('Profile')}
+                <div class="px-5 pb-6 flex flex-col items-center fade-in">
+                    <div class="w-20 h-20 rounded-full bg-[#E6CFA6] border-2 border-gold flex items-center justify-center mt-2 mb-3 shadow-lg">
+                        <i data-lucide="user" class="w-10 h-10 text-[#3B2415]"></i>
+                    </div>
+                    <h2 class="text-sm font-bold text-cream">Guest User</h2>
+                    <p class="text-[11px] text-tan mb-5">Welcome to KUTA Events</p>
+
+                    <div class="w-full kuta-card rounded-2xl divide-y divide-cardborder/70 overflow-hidden">
+                        ${menu.map(m => `
+                            <button onclick="${m.action}" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-[#311d13] transition">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="${m.icon}" class="w-4 h-4 text-gold"></i>
+                                    <span class="text-xs font-medium text-cream">${m.label}</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-tan"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+         * ADMIN PANEL SCREENS (Nebiyu)
+         * ===================================================================== */
+        function renderAdminLogin() {
+            return `
+                ${renderAdminTopBar('Admin Login')}
+                <div class="px-6 pb-8 flex-1 flex flex-col items-center justify-center fade-in">
+                    <div class="mb-5">${renderBrandBadge('w-28 h-28', 'text-4xl', 'text-[9px]')}</div>
+                    <div class="text-center mb-5">
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Admin Panel</span>
+                        <h2 class="text-sm font-semibold text-cream mt-0.5">Login (Nebiyu)</h2>
+                    </div>
+
+                    <div class="w-full space-y-3.5">
+                        <div>
+                            <label class="block text-[11px] text-tan mb-1">Username</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="w-4 h-4 text-gold absolute left-3.5 top-3"></i>
+                                <input id="adm-user" type="text" value="nebiyu" class="w-full bg-[#1F120B] border border-cardborder rounded-xl pl-10 pr-3 py-2.5 text-sm text-cream focus:outline-none focus:border-gold">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-tan mb-1">Password</label>
+                            <div class="relative">
+                                <i data-lucide="lock" class="w-4 h-4 text-gold absolute left-3.5 top-3"></i>
+                                <input id="adm-pass" type="password" value="kutaadmin" class="w-full bg-[#1F120B] border border-cardborder rounded-xl pl-10 pr-10 py-2.5 text-sm text-cream focus:outline-none focus:border-gold">
+                                <button type="button" onclick="const p=document.getElementById('adm-pass'); p.type=p.type==='password'?'text':'password';" class="absolute right-3 top-3 text-tan hover:text-gold">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-2 text-xs text-tan cursor-pointer select-none pt-1">
+                            <input type="checkbox" checked class="accent-[#D4A359] rounded">
+                            Remember me
+                        </label>
+
+                        <button onclick="adminDoLogin()" class="gold-btn w-full py-3 rounded-xl text-sm font-semibold mt-2">
+                            Login
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function adminDoLogin() {
+            state.adminLoggedIn = true;
+            state.adminScreen = 'dashboard';
+            showToast('Welcome back, Nebiyu!', 'shield-check');
+            renderApp();
+        }
+
+        function renderAdminDashboard() {
+            const totalRevenue = state.orders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
+            const stats = [
+                { label: 'Total Events', val: state.events.length, icon: 'calendar' },
+                { label: 'Total Orders', val: state.orders.length, icon: 'shopping-bag' },
+                { label: 'Total Revenue', val: formatETB(totalRevenue), icon: 'wallet' },
+                { label: 'Total Customers', val: state.orders.length, icon: 'users' },
+            ];
+
+            const recentHtml = state.orders.length === 0 ? `
+                <div class="kuta-card rounded-2xl py-10 flex flex-col items-center justify-center text-center">
+                    <i data-lucide="calendar-x" class="w-8 h-8 text-tan/55 mb-2 stroke-[1.4]"></i>
+                    <p class="text-xs text-tan">No orders yet.</p>
+                </div>
+            ` : `
+                <div class="space-y-2.5">
+                    ${state.orders.slice(0, 4).map(o => `
+                        <div class="kuta-card rounded-2xl p-3.5 flex items-center justify-between">
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-cream truncate">${o.buyerName} · ${o.ticketType}</div>
+                                <div class="text-[10px] text-tan truncate">${o.eventName} (${o.id})</div>
+                            </div>
+                            <span class="text-xs font-bold text-gold-light shrink-0">${formatETB(o.amount)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            return `
+                ${renderAdminTopBar('Dashboard')}
+                <div class="px-5 pb-6 space-y-5 fade-in">
+                    <div class="grid grid-cols-2 gap-3">
+                        ${stats.map(s => `
+                            <div class="kuta-card rounded-2xl p-4">
+                                <div class="flex items-center gap-2 text-[11px] text-tan mb-2">
+                                    <i data-lucide="${s.icon}" class="w-4 h-4 text-gold"></i>
+                                    <span class="truncate">${s.label}</span>
+                                </div>
+                                <div class="text-lg font-bold text-cream">${s.val}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-cream mb-2.5">Recent Orders</h3>
+                        ${recentHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAdminEvents() {
+            const filtered = state.events.filter(ev => ev.name.toLowerCase().includes(state.searchEventQuery.toLowerCase()));
+            const body = filtered.length === 0 ? `
+                <div class="flex-1 flex flex-col items-center justify-center text-center py-12">
+                    <i data-lucide="calendar-plus" class="w-12 h-12 text-tan/55 mb-3 stroke-[1.3]"></i>
+                    <h3 class="text-sm font-semibold text-cream">No events yet.</h3>
+                    <p class="text-xs text-tan mt-1">Events you publish will appear here<br>for users to buy tickets.</p>
+                </div>
+            ` : `
+                <div class="space-y-3 mb-4">
+                    ${filtered.map(ev => `
+                        <div class="kuta-card rounded-2xl p-4">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <div class="text-sm font-bold text-cream">${ev.name}</div>
+                                    <div class="text-[11px] text-tan mt-1">${ev.date} · ${ev.location}</div>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-gold/20 text-gold-light">Live</span>
+                                    <button onclick="deleteEvent('${ev.id}')" title="Delete Event" class="p-1.5 rounded-lg text-tan hover:text-red-400 hover:bg-red-950/40 transition">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 mt-3 text-[11px] text-cream/85">
+                                <span>Regular: <strong class="text-gold-light">${formatETB(ev.regularPrice)}</strong></span>
+                                <span>VIP: <strong class="text-gold-light">${formatETB(ev.vipPrice)}</strong></span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            return `
+                ${renderAdminTopBar('Events')}
+                <div class="px-5 pb-6 flex-1 flex flex-col fade-in">
+                    <div class="relative mb-4">
+                        <i data-lucide="search" class="w-4 h-4 text-tan absolute left-3.5 top-3"></i>
+                        <input type="text" oninput="state.searchEventQuery=this.value; renderApp();" value="${state.searchEventQuery}" placeholder="Search events..." class="w-full bg-[#1F120B] border border-cardborder rounded-xl pl-10 pr-3 py-2.5 text-xs text-cream focus:outline-none focus:border-gold">
+                    </div>
+                    ${body}
+                    <div class="space-y-2 mt-auto">
+                        <button onclick="openAddEventModal()" class="gold-btn w-full py-3 rounded-xl text-sm font-semibold">
+                            + Add New Event
+                        </button>
+                        ${state.events.length === 0 ? `
+                            <button onclick="seedSampleData()" class="w-full py-2.5 rounded-xl border border-gold/40 text-gold-light text-xs font-medium hover:bg-chocolate transition">
+                                Load Sample Events
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function openAddEventModal() {
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-cream">Add New Event</h3>
+                    <button onclick="closeModal()" class="text-tan hover:text-cream"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block text-tan mb-1">Event Name</label>
+                        <input id="ev-name" type="text" placeholder="e.g. Kuta Cultural Night" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3 py-2.5 text-cream focus:outline-none focus:border-gold">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-tan mb-1">Date</label>
+                            <input id="ev-date" type="text" placeholder="e.g. Jan 18, 2027" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3 py-2.5 text-cream focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-tan mb-1">Time</label>
+                            <input id="ev-time" type="text" placeholder="e.g. 6:00 PM" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3 py-2.5 text-cream focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-tan mb-1">Location</label>
+                        <input id="ev-loc" type="text" placeholder="e.g. Skylight Hotel, Addis Ababa" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3 py-2.5 text-cream focus:outline-none focus:border-gold">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-tan mb-1">Regular (ETB)</label>
+                            <input id="ev-reg" type="number" value="500" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3 py-2.5 text-cream focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-tan mb-1">VIP (ETB)</label>
+                            <input id="ev-vip" type="number" value="1500" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3 py-2.5 text-cream focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+                    <button onclick="saveNewEvent()" class="gold-btn w-full py-3 rounded-xl text-sm font-semibold mt-2">
+                        Publish Event
+                    </button>
+                </div>
+            `);
+        }
+
+        function saveNewEvent() {
+            const name = document.getElementById('ev-name').value.trim();
+            const date = document.getElementById('ev-date').value.trim();
+            const time = document.getElementById('ev-time').value.trim();
+            const location = document.getElementById('ev-loc').value.trim();
+            const regularPrice = Number(document.getElementById('ev-reg').value || 500);
+            const vipPrice = Number(document.getElementById('ev-vip').value || 1500);
+
+            if (!name) {
+                showToast('Please enter an event name', 'alert-circle');
+                return;
+            }
+            state.events.unshift({
+                id: 'EV-' + Date.now(),
+                name,
+                date: date || 'To be announced',
+                time: time || '6:00 PM',
+                location: location || 'Addis Ababa, Ethiopia',
+                earlyBirdPrice: Math.round(regularPrice * 0.7),
+                regularPrice,
+                vipPrice
+            });
+            saveState();
+            closeModal();
+            showToast(`"${name}" is now live in User App!`);
+            renderApp();
+        }
+
+        function deleteEvent(eventId) {
+            state.events = state.events.filter(e => e.id !== eventId);
+            saveState();
+            showToast('Event removed', 'trash-2');
+            renderApp();
+        }
+
+        function renderAdminOrders() {
+            const listHtml = state.orders.length === 0 ? `
+                <div class="flex-1 flex flex-col items-center justify-center text-center py-16">
+                    <i data-lucide="shopping-bag" class="w-12 h-12 text-tan/55 mb-3 stroke-[1.3]"></i>
+                    <h3 class="text-sm font-semibold text-cream">No orders yet.</h3>
+                    <p class="text-xs text-tan mt-1">Purchased tickets will appear here<br>with buyer &amp; payment details.</p>
+                </div>
+            ` : `
+                <div class="space-y-3 mt-1">
+                    ${state.orders.map(o => `
+                        <div class="kuta-card rounded-2xl p-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-cream truncate">${o.buyerName}</div>
+                                    <div class="text-[11px] text-tan mt-0.5 truncate">${o.eventName}</div>
+                                    <div class="text-[10px] text-tan/80 mt-0.5">${o.id} · ${o.ticketType} · ${o.paymentMethod}</div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="text-xs font-bold text-gold-light">${formatETB(o.amount)}</div>
+                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-semibold ${o.validated ? 'bg-emerald-500/20 text-emerald-300' : 'bg-gold/15 text-gold-light'}">
+                                        ${o.validated ? 'Checked In' : 'Valid'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            return `
+                ${renderAdminTopBar('Orders')}
+                <div class="px-5 pb-6 flex-1 flex flex-col fade-in">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs text-tan">Total Orders: <strong class="text-cream">${state.orders.length}</strong></span>
+                        <span class="text-xs text-gold-light font-semibold">${formatETB(state.orders.reduce((s, o) => s + Number(o.amount || 0), 0))}</span>
+                    </div>
+                    ${listHtml}
+                </div>
+            `;
+        }
+
+        function validateTicketById(ticketId) {
+            const id = String(ticketId || '').trim().toUpperCase();
+            if (!id) {
+                showToast('Enter or select a Ticket ID', 'alert-circle');
+                return;
+            }
+            const found = state.tickets.find(t => t.id.toUpperCase() === id);
+            if (!found) {
+                state.lastScanResult = { status: 'invalid', id, message: 'Ticket not found in system.' };
+                showToast('Invalid Ticket ID', 'x-circle');
+            } else if (found.validated) {
+                state.lastScanResult = { status: 'used', id: found.id, name: found.buyerName, event: found.eventName, message: 'Ticket was already checked in.' };
+                showToast('Already Checked In', 'alert-triangle');
+            } else {
+                found.validated = true;
+                const orderRef = state.orders.find(o => o.id.toUpperCase() === id);
+                if (orderRef) orderRef.validated = true;
+                saveState();
+                state.lastScanResult = { status: 'valid', id: found.id, name: found.buyerName, event: found.eventName, message: 'Check-in successful! Welcome guest.' };
+                showToast(`Checked in ${found.id}!`, 'check-circle-2');
+            }
+            renderApp();
+        }
+
+        function renderAdminScan() {
+            const res = state.lastScanResult;
+            let resultHtml = '';
+            if (res) {
+                const style = res.status === 'valid'
+                    ? 'border-emerald-500/50 bg-emerald-950/30 text-emerald-300'
+                    : res.status === 'used'
+                        ? 'border-amber-500/50 bg-amber-950/30 text-amber-300'
+                        : 'border-red-500/50 bg-red-950/30 text-red-300';
+                const icon = res.status === 'valid' ? 'check-circle-2' : (res.status === 'used' ? 'alert-triangle' : 'x-circle');
+                resultHtml = `
+                    <div class="w-full rounded-2xl border p-3.5 mt-4 text-left ${style}">
+                        <div class="flex items-center gap-2 text-xs font-bold">
+                            <i data-lucide="${icon}" class="w-4 h-4"></i>
+                            <span>${res.id} — ${res.status.toUpperCase()}</span>
+                        </div>
+                        <p class="text-[11px] text-cream/90 mt-1">${res.message}</p>
+                        ${res.name ? `<p class="text-[10px] text-tan mt-0.5">${res.name} · ${res.event}</p>` : ''}
+                    </div>
+                `;
+            }
+
+            return `
+                ${renderAdminTopBar('Scan Ticket')}
+                <div class="px-5 pb-6 flex-1 flex flex-col items-center fade-in">
+                    <div class="w-56 h-56 rounded-3xl border-2 border-gold/60 bg-[#1B0F0A] relative flex items-center justify-center overflow-hidden mt-2 shadow-2xl">
+                        <div class="w-36 h-36 border-2 border-gold/40 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="qr-code" class="w-24 h-24 text-gold/80 stroke-[1.3]"></i>
+                        </div>
+                        <div class="scan-line absolute left-4 right-4 h-0.5 bg-gradient-to-r from-transparent via-gold-light to-transparent shadow-[0_0_12px_#E5B869]"></div>
+                    </div>
+
+                    <p class="text-xs text-tan text-center mt-4">Scan QR code to validate ticket</p>
+
+                    <div class="w-full mt-4 flex gap-2">
+                        <input id="scan-ticket-input" type="text" placeholder="e.g. KUTA00001" class="flex-1 bg-[#1F120B] border border-cardborder rounded-xl px-3.5 py-2.5 text-xs text-cream uppercase focus:outline-none focus:border-gold">
+                        <button onclick="validateTicketById(document.getElementById('scan-ticket-input').value)" class="gold-btn px-4 py-2.5 rounded-xl text-xs font-semibold">
+                            Validate
+                        </button>
+                    </div>
+
+                    ${state.tickets.length > 0 ? `
+                        <div class="w-full mt-4">
+                            <div class="text-[11px] text-tan mb-2">Quick Validate Issued Tickets:</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${state.tickets.slice(0, 6).map(tk => `
+                                    <button onclick="validateTicketById('${tk.id}')" class="px-2.5 py-1 rounded-lg border text-[10px] font-medium transition ${tk.validated ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-300' : 'border-gold/40 bg-chocolate text-gold-light hover:bg-gold hover:text-[#1B0F0A]'}">
+                                        ${tk.id} ${tk.validated ? '✓' : ''}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${resultHtml}
+                </div>
+            `;
+        }
+
+        function openAnnouncementModal() {
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-cream">Send Announcement</h3>
+                    <button onclick="closeModal()" class="text-tan hover:text-cream"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block text-tan mb-1">Title</label>
+                        <input id="ann-title" type="text" placeholder="e.g. Doors Open at 6:00 PM" class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3 py-2.5 text-cream focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-tan mb-1">Message</label>
+                        <textarea id="ann-body" rows="3" placeholder="Write your update for guests..." class="w-full bg-[#150B06] border border-cardborder rounded-xl px-3 py-2.5 text-cream focus:outline-none focus:border-gold"></textarea>
+                    </div>
+                    <button onclick="sendAnnouncement()" class="gold-btn w-full py-3 rounded-xl text-sm font-semibold mt-1">
+                        Publish Announcement
+                    </button>
+                </div>
+            `);
+        }
+
+        function sendAnnouncement() {
+            const title = (document.getElementById('ann-title')?.value || '').trim();
+            const body = (document.getElementById('ann-body')?.value || '').trim();
+            if (!title || !body) {
+                showToast('Please enter a title and message', 'alert-circle');
+                return;
+            }
+            state.announcements.unshift({
+                title,
+                body,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            saveState();
+            closeModal();
+            showToast('Announcement sent to User App!', 'megaphone');
+            renderApp();
+        }
+
+        function renderAdminMore() {
+            const items = [
+                { label: 'Send Announcement', icon: 'send', action: 'openAnnouncementModal()' },
+                { label: 'Export Orders (CSV)', icon: 'download', action: 'exportOrdersCsv()' },
+                { label: 'Manage Users', icon: 'users', action: "showToast('Guest & admin accounts active', 'users')" },
+                { label: 'Payment Settings', icon: 'credit-card', action: "showToast('Telebirr, CBE, Bank & Card enabled', 'credit-card')" },
+                { label: 'Reports', icon: 'bar-chart-3', action: "showToast('Revenue: ' + formatETB(state.orders.reduce((s,o)=>s+Number(o.amount||0),0)), 'bar-chart-3')" },
+                { label: 'App Settings', icon: 'settings', action: "showToast('All settings saved locally', 'settings')" },
+                { label: 'Help & Support', icon: 'help-circle', action: "switchMode('user'); navigateUser('contact')" },
+                { label: 'Reset All Data', icon: 'rotate-ccw', action: 'resetAppData()' },
+                { label: 'Log Out', icon: 'log-out', action: "state.adminLoggedIn=false; renderApp(); showToast('Logged out', 'log-out')" },
+            ];
+            return `
+                ${renderAdminTopBar('More')}
+                <div class="px-5 pb-6 fade-in">
+                    <div class="kuta-card rounded-2xl divide-y divide-cardborder/70 overflow-hidden">
+                        ${items.map(it => `
+                            <button onclick="${it.action}" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-[#311d13] transition">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="${it.icon}" class="w-4 h-4 text-gold"></i>
+                                    <span class="text-xs font-medium text-cream">${it.label}</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-tan"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function exportOrdersCsv() {
+            if (state.orders.length === 0) {
+                showToast('No orders to export yet', 'alert-circle');
+                return;
+            }
+            const headers = ['Ticket ID', 'Event', 'Buyer Name', 'Phone', 'Ticket Type', 'Payment Method', 'Amount (ETB)', 'Checked In'];
+            const rows = state.orders.map(o => [
+                o.id,
+                `"${String(o.eventName || '').replace(/"/g, '""')}"`,
+                `"${String(o.buyerName || '').replace(/"/g, '""')}"`,
+                o.buyerPhone || '',
+                `"${String(o.ticketType || '').replace(/"/g, '""')}"`,
+                o.paymentMethod || '',
+                o.amount || 0,
+                o.validated ? 'Yes' : 'No'
+            ].join(','));
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'kuta-events-orders.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Orders CSV exported!', 'download');
+        }
+
+        function resetAppData() {
+            localStorage.removeItem(STORAGE_KEY);
+            state.events = [];
+            state.orders = [];
+            state.tickets = [];
+            state.announcements = [];
+            state.activeTicket = null;
+            state.lastScanResult = null;
+            showToast('All local data cleared', 'rotate-ccw');
+            renderApp();
+        }
+
+        let deferredInstallPrompt = null;
+
+        function initPwaManifest() {
+            try {
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#120905"/><circle cx="96" cy="96" r="76" fill="#26160E" stroke="#D4A359" stroke-width="5"/><text x="96" y="108" text-anchor="middle" font-family="serif" font-weight="700" font-size="68" fill="#E5B869">ኩታ</text><text x="96" y="142" text-anchor="middle" font-family="sans-serif" letter-spacing="6" font-size="16" fill="#F5EBD6">EVENTS</text></svg>`;
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+                const manifest = {
+                    name: 'KUTA EVENTS',
+                    short_name: 'KUTA',
+                    description: 'Creating Moments, Connecting Culture — Addis Ababa, Ethiopia',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#120905',
+                    theme_color: '#120905',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(blob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestUrl;
+                document.head.appendChild(link);
+            } catch (e) {
+                console.warn('Could not initialize PWA manifest:', e);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('install-app-btn');
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            }
+        });
+
+        function triggerInstallApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then((choice) => {
+                    if (choice.outcome === 'accepted') {
+                        showToast('KUTA EVENTS installed!');
+                    }
+                    deferredInstallPrompt = null;
+                });
+                return;
+            }
+            openModal(`
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-cream">Publish &amp; Install App</h3>
+                    <button onclick="closeModal()" class="text-tan hover:text-cream"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="space-y-3 text-xs text-cream/90 leading-relaxed">
+                    <div class="p-3 rounded-2xl bg-[#150B06] border border-cardborder">
+                        <div class="font-semibold text-gold-light mb-1">1. Publish Online (Free)</div>
+                        <p class="text-tan">Download <strong class="text-cream">index.html</strong> below, then drop it into <strong class="text-cream">Netlify Drop</strong>, <strong class="text-cream">Vercel</strong>, or <strong class="text-cream">GitHub Pages</strong> for a live HTTPS link.</p>
+                        <div class="grid grid-cols-2 gap-2 mt-2.5">
+                            <button onclick="downloadStandaloneIndexHtml()" class="gold-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1">
+                                <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Save index.html
+                            </button>
+                            <a href="https://app.netlify.com/drop" target="_blank" rel="noopener" class="py-2 px-2.5 rounded-xl border border-gold/40 text-gold-light text-[11px] font-semibold flex items-center justify-center gap-1 hover:bg-chocolate transition">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Netlify Drop
+                            </a>
+                        </div>
+                        <button onclick="copyCurrentAppLink()" class="w-full mt-2 py-2 px-3 rounded-xl bg-chocolate border border-cardborder text-cream text-[11px] font-medium flex items-center justify-center gap-1.5 hover:border-gold transition">
+                            <i data-lucide="link" class="w-3.5 h-3.5 text-gold"></i> Copy Current Link
+                        </button>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#150B06] border border-cardborder">
+                        <div class="font-semibold text-gold-light mb-1">2. Install on Android / Desktop</div>
+                        <p class="text-tan">Open your live link in Chrome or Edge, tap the <strong class="text-cream">⋮ menu → Install app</strong> (or <strong class="text-cream">Add to Home screen</strong>).</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#150B06] border border-cardborder">
+                        <div class="font-semibold text-gold-light mb-1">3. Install on iPhone (Safari)</div>
+                        <p class="text-tan">Tap the <strong class="text-cream">Share</strong> icon → <strong class="text-cream">Add to Home Screen</strong>. It will launch full-screen with the <strong class="text-cream">ኩታ</strong> icon.</p>
+                    </div>
+                    <button onclick="closeModal()" class="gold-btn w-full py-2.5 rounded-xl text-xs font-semibold mt-1">Got It</button>
+                </div>
+            `);
+        }
+
+        function downloadStandaloneIndexHtml() {
+            try {
+                const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Downloaded index.html ready to upload!', 'file-down');
+            } catch (e) {
+                showToast('Copy the code from the editor as index.html', 'alert-circle');
+            }
+        }
+
+        function copyCurrentAppLink() {
+            const url = window.location.href || '';
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('App link copied!', 'link');
+            } catch (e) {
+                showToast('Open in browser to copy link', 'alert-circle');
+            }
+        }
+
+        function renderApp() {
+            const viewport = document.getElementById('app-viewport');
+            if (!viewport) return;
+
+            let html = '';
+            if (state.mode === 'splash') {
+                html = renderSplash();
+            } else if (state.mode === 'user') {
+                switch (state.userScreen) {
+                    case 'home': html = renderUserHome(); break;
+                    case 'tickets': html = renderUserTickets(); break;
+                    case 'buy-ticket': html = renderBuyTicket(); break;
+                    case 'my-ticket': html = renderMyTicket(); break;
+                    case 'schedule': html = renderSchedule(); break;
+                    case 'past-events': html = renderPastEvents(); break;
+                    case 'communication': html = renderCommunication(); break;
+                    case 'contact': html = renderContactUs(); break;
+                    case 'profile': html = renderProfile(); break;
+                    default: html = renderUserHome(); break;
+                }
+            } else if (state.mode === 'admin') {
+                if (!state.adminLoggedIn) {
+                    html = renderAdminLogin();
+                } else {
+                    switch (state.adminScreen) {
+                        case 'dashboard': html = renderAdminDashboard(); break;
+                        case 'events': html = renderAdminEvents(); break;
+                        case 'orders': html = renderAdminOrders(); break;
+                        case 'scan': html = renderAdminScan(); break;
+                        case 'more': html = renderAdminMore(); break;
+                        default: html = renderAdminDashboard(); break;
+                    }
+                }
+            }
+
+            viewport.innerHTML = html;
+            renderBottomNav();
+            if (window.lucide && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        window.onload = function () {
+            initPwaManifest();
+            loadState();
+            updateModeSwitcherUI();
+            renderApp();
+            // Gentle auto-transition from Splash Screen after 2.8 seconds (user can also click anytime)
+            splashTimer = setTimeout(() => {
+                if (state.mode === 'splash') {
+                    switchMode('user');
+                }
+            }, 2800);
+        };
+    </script>
+</body>
+</html>
